@@ -1,0 +1,1462 @@
+{
+  "rubrica_metadata": {
+    "nombre": "Sistema de Gestión de Biblioteca - Segundo Parcial",
+    "version": "1.0",
+    "fecha_creacion": "2025-01-20",
+    "materia": "Programación 1",
+    "puntaje_total": 100,
+    "puntaje_aprobacion": 60,
+    "descripcion": "Rúbrica automatizada para evaluar proyectos de gestión de biblioteca con n8n"
+  },
+  "restricciones_obligatorias": {
+    "descripcion": "Restricciones técnicas que si se violan causan penalizaciones inmediatas",
+    "items": [
+      {
+        "id": "R01",
+        "nombre": "Prohibido usar lambda",
+        "pattern_busqueda": "lambda",
+        "tipo_busqueda": "keyword",
+        "penalizacion": -10,
+        "mensaje": "Se encontró uso de función lambda (prohibido)"
+      },
+      {
+        "id": "R02",
+        "nombre": "Prohibido usar type hints",
+        "pattern_busqueda": "->|: str|: int|: float|: bool|: list|: dict",
+        "tipo_busqueda": "regex",
+        "penalizacion": -10,
+        "mensaje": "Se encontró uso de type hints (prohibido)"
+      },
+      {
+        "id": "R03",
+        "nombre": "Prohibido usar excepciones",
+        "pattern_busqueda": "try:|except:|finally:",
+        "tipo_busqueda": "regex",
+        "penalizacion": -10,
+        "mensaje": "Se encontró uso de manejo de excepciones (prohibido)"
+      },
+      {
+        "id": "R04",
+        "nombre": "Prohibido usar clases",
+        "pattern_busqueda": "^class\\s+\\w+",
+        "tipo_busqueda": "regex",
+        "penalizacion": -10,
+        "mensaje": "Se encontró definición de clase (prohibido)"
+      },
+      {
+        "id": "R05",
+        "nombre": "Prohibido usar variables globales",
+        "descripcion_validacion": "Verificar que catálogo no se declare fuera de funciones",
+        "validacion_manual": true,
+        "penalizacion": -10,
+        "mensaje": "Se encontró uso de variables globales para el catálogo (prohibido)"
+      },
+      {
+        "id": "R06",
+        "nombre": "Obligatorio usar match en menú",
+        "pattern_busqueda": "match\\s+",
+        "tipo_busqueda": "regex",
+        "es_obligatorio": true,
+        "penalizacion": -5,
+        "mensaje": "No se encontró uso de 'match' para el menú principal"
+      },
+      {
+        "id": "R07",
+        "nombre": "Preferir while sobre for",
+        "pattern_busqueda": "for\\s+\\w+\\s+in\\s+",
+        "tipo_busqueda": "regex",
+        "penalizacion": -5,
+        "mensaje": "Se encontró uso de 'for' loop (se esperaba 'while')"
+      }
+    ]
+  },
+  "criterios_evaluacion": [
+    {
+      "id": "C01",
+      "nombre": "Estructuras de Control",
+      "puntaje_maximo": 15,
+      "peso_porcentual": 15,
+      "subcategorias": [
+        {
+          "id": "C01_S01",
+          "nombre": "Menú Principal con while + match",
+          "puntaje_maximo": 8,
+          "validaciones_automaticas": [
+            {
+              "tipo": "regex",
+              "pattern": "while\\s+(?:not\\s+)?\\w+:",
+              "descripcion": "Verificar uso de while loop",
+              "puntaje_si_cumple": 4
+            },
+            {
+              "tipo": "regex",
+              "pattern": "match\\s+\\w+\\(\\w+\\):",
+              "descripcion": "Verificar uso de match statement",
+              "puntaje_si_cumple": 4
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 8,
+              "descripcion": "Usa while con bandera de control y match para todas las opciones",
+              "criterios_cumplimiento": ["usa_while", "usa_match", "tiene_bandera_salir", "todas_opciones_en_match"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 6,
+              "descripcion": "Usa while + match pero con lógica innecesariamente compleja",
+              "criterios_cumplimiento": ["usa_while", "usa_match"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 4,
+              "descripcion": "Usa if/elif en lugar de match o for en lugar de while",
+              "criterios_cumplimiento": ["usa_while_o_usa_match"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "No implementa menú o usa estructuras incorrectas",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C01_S02",
+          "nombre": "Uso de while en lugar de for",
+          "puntaje_maximo": 4,
+          "validaciones_automaticas": [
+            {
+              "tipo": "regex",
+              "pattern": "for\\s+\\w+\\s+in\\s+",
+              "descripcion": "Contar usos de for loop (menor es mejor)",
+              "inverted": true,
+              "puntaje_base": 4,
+              "penalizacion_por_ocurrencia": -1
+            },
+            {
+              "tipo": "regex",
+              "pattern": "while\\s+\\w+\\s*<\\s*len\\(|while\\s+\\w+\\s*<=",
+              "descripcion": "Verificar uso de while con contador manual",
+              "puntaje_si_cumple": 2
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 4,
+              "descripcion": "Todos los loops usan while con contadores manuales",
+              "criterios_cumplimiento": ["cero_for_loops", "usa_while_con_contador"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 3,
+              "descripcion": "La mayoría usa while, algunos for",
+              "criterios_cumplimiento": ["maximo_2_for_loops"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 2,
+              "descripcion": "Mezcla inconsistente de while y for",
+              "criterios_cumplimiento": ["al_menos_1_while"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Usa principalmente for",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C01_S03",
+          "nombre": "Validación de Entrada con Loops",
+          "puntaje_maximo": 3,
+          "validaciones_automaticas": [
+            {
+              "tipo": "regex",
+              "pattern": "while\\s+not\\s*\\(",
+              "descripcion": "Verificar loops de validación bloqueantes",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "function_exists",
+              "function_name": "pedir_entero_positivo",
+              "descripcion": "Verificar función de validación numérica",
+              "puntaje_si_cumple": 1
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 3,
+              "descripcion": "Todas las entradas validadas con loops bloqueantes",
+              "criterios_cumplimiento": ["funcion_validacion_numeros", "funcion_validacion_texto", "usa_while_not"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 2,
+              "descripcion": "Mayoría validadas, algunas asumen entrada correcta",
+              "criterios_cumplimiento": ["al_menos_2_validaciones"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 1,
+              "descripcion": "Validaciones básicas, permite algunos errores",
+              "criterios_cumplimiento": ["alguna_validacion"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "No valida entradas o usa excepciones",
+              "criterios_cumplimiento": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "nombre": "Modularización y Funciones",
+      "puntaje_maximo": 20,
+      "peso_porcentual": 20,
+      "subcategorias": [
+        {
+          "id": "C02_S01",
+          "nombre": "Separación de Responsabilidades",
+          "puntaje_maximo": 10,
+          "validaciones_automaticas": [
+            {
+              "tipo": "count_functions",
+              "min_esperado": 10,
+              "descripcion": "Contar número de funciones definidas",
+              "puntaje_por_funcion": 0.8,
+              "max_puntaje": 6
+            },
+            {
+              "tipo": "function_exists",
+              "function_names": [
+                "cargar_catalogo",
+                "guardar_catalogo",
+                "buscar_indice_por_titulo",
+                "mostrar_catalogo",
+                "consultar_disponibilidad",
+                "ingresar_titulos",
+                "agregar_titulo",
+                "actualizar_ejemplares"
+              ],
+              "descripcion": "Verificar funciones clave implementadas",
+              "puntaje_por_funcion": 0.5,
+              "max_puntaje": 4
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 10,
+              "descripcion": "Funciones claramente agrupadas por propósito",
+              "criterios_cumplimiento": ["min_10_funciones", "todas_funciones_clave", "sin_duplicacion"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 7,
+              "descripcion": "Buena organización con algunas funciones sobrecargadas",
+              "criterios_cumplimiento": ["min_8_funciones", "mayoria_funciones_clave"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 5,
+              "descripcion": "Funciones existen pero con responsabilidades mezcladas",
+              "criterios_cumplimiento": ["min_5_funciones"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 2,
+              "descripcion": "Código monolítico en main() o funciones confusas",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C02_S02",
+          "nombre": "Parámetros y Retorno",
+          "puntaje_maximo": 5,
+          "validaciones_automaticas": [
+            {
+              "tipo": "regex",
+              "pattern": "def\\s+\\w+\\([^)]*catalogo[^)]*\\):",
+              "descripcion": "Verificar que catálogo se pasa como parámetro",
+              "puntaje_si_cumple": 3
+            },
+            {
+              "tipo": "regex",
+              "pattern": "return\\s+\\w+",
+              "descripcion": "Verificar uso de return en funciones",
+              "puntaje_si_cumple": 2
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 5,
+              "descripcion": "Catálogo pasado como parámetro, no usa variables globales",
+              "criterios_cumplimiento": ["catalogo_como_parametro", "usa_return", "sin_globales"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 4,
+              "descripcion": "Catálogo parametrizado, algunas variables globales menores",
+              "criterios_cumplimiento": ["catalogo_como_parametro"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 2,
+              "descripcion": "Mezcla parámetros con globales",
+              "criterios_cumplimiento": ["alguna_funcion_con_parametros"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Depende totalmente de variables globales",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C02_S03",
+          "nombre": "Nombres Descriptivos",
+          "puntaje_maximo": 5,
+          "validaciones_automaticas": [
+            {
+              "tipo": "regex",
+              "pattern": "def\\s+[a-z_]+\\w*\\(",
+              "descripcion": "Verificar nombres de funciones en snake_case",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "regex_anti_pattern",
+              "pattern": "def\\s+(f\\d+|temp|aux|func)\\(",
+              "descripcion": "Detectar nombres genéricos no descriptivos",
+              "penalizacion_por_ocurrencia": -1
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 5,
+              "descripcion": "Nombres de funciones y variables son autoexplicativos",
+              "criterios_cumplimiento": ["snake_case", "sin_nombres_genericos", "nombres_descriptivos"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 4,
+              "descripcion": "Nombres buenos, algunos requieren contexto",
+              "criterios_cumplimiento": ["snake_case", "mayoria_descriptivos"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 2,
+              "descripcion": "Nombres genéricos (f1, f2, temp)",
+              "criterios_cumplimiento": ["algunos_descriptivos"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Nombres confusos o sin sentido",
+              "criterios_cumplimiento": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "nombre": "Estructuras de Datos",
+      "puntaje_maximo": 20,
+      "peso_porcentual": 20,
+      "subcategorias": [
+        {
+          "id": "C03_S01",
+          "nombre": "Uso de Lista de Diccionarios",
+          "puntaje_maximo": 12,
+          "validaciones_automaticas": [
+            {
+              "tipo": "regex",
+              "pattern": "\\[\\s*\\{[\"']Titulo[\"']:",
+              "descripcion": "Detectar estructura de lista de diccionarios",
+              "puntaje_si_cumple": 4
+            },
+            {
+              "tipo": "regex",
+              "pattern": "\\[\"']Titulo[\"']\\]",
+              "descripcion": "Verificar acceso mediante clave 'Titulo'",
+              "puntaje_si_cumple": 4
+            },
+            {
+              "tipo": "regex",
+              "pattern": "\\[\"']Num_Ejemplares[\"']\\]",
+              "descripcion": "Verificar acceso mediante clave 'Num_Ejemplares'",
+              "puntaje_si_cumple": 4
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 12,
+              "descripcion": "Lista de diccionarios con claves consistentes",
+              "criterios_cumplimiento": ["usa_lista_diccionarios", "claves_correctas", "acceso_por_clave"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 9,
+              "descripcion": "Estructura correcta con pequeñas inconsistencias",
+              "criterios_cumplimiento": ["usa_lista_diccionarios", "claves_correctas"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 6,
+              "descripcion": "Usa lista de listas o tuplas en lugar de diccionarios",
+              "criterios_cumplimiento": ["usa_lista"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Estructura de datos inadecuada o confusa",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C03_S02",
+          "nombre": "Manipulación de la Estructura",
+          "puntaje_maximo": 8,
+          "validaciones_automaticas": [
+            {
+              "tipo": "function_exists",
+              "function_name": "buscar_indice_por_titulo",
+              "descripcion": "Verificar función de búsqueda",
+              "puntaje_si_cumple": 3
+            },
+            {
+              "tipo": "regex",
+              "pattern": "\\.append\\(\\{",
+              "descripcion": "Verificar agregado de elementos a lista",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "function_exists",
+              "function_name": "normalizar",
+              "descripcion": "Verificar función de normalización",
+              "puntaje_si_cumple": 3
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 8,
+              "descripcion": "Implementa correctamente: agregar, buscar, modificar, listar, filtrar",
+              "criterios_cumplimiento": ["buscar", "agregar", "modificar", "listar", "filtrar", "normalizar"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 6,
+              "descripcion": "Mayoría de operaciones correctas, algunos errores menores",
+              "criterios_cumplimiento": ["buscar", "agregar", "modificar"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 3,
+              "descripcion": "Operaciones básicas funcionan, otras con errores",
+              "criterios_cumplimiento": ["agregar", "buscar_basico"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Operaciones no funcionan o son incorrectas",
+              "criterios_cumplimiento": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "nombre": "Persistencia de Datos",
+      "puntaje_maximo": 15,
+      "peso_porcentual": 15,
+      "subcategorias": [
+        {
+          "id": "C04_S01",
+          "nombre": "Carga desde CSV",
+          "puntaje_maximo": 6,
+          "validaciones_automaticas": [
+            {
+              "tipo": "function_exists",
+              "function_name": "cargar_catalogo",
+              "descripcion": "Verificar función de carga",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "regex",
+              "pattern": "os\\.path\\.exists\\(",
+              "descripcion": "Verificar manejo de archivo inexistente",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "regex",
+              "pattern": "csv\\.reader\\(",
+              "descripcion": "Verificar uso de módulo csv",
+              "puntaje_si_cumple": 2
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 6,
+              "descripcion": "Lee CSV correctamente, maneja archivo inexistente, parsea tipos",
+              "criterios_cumplimiento": ["funcion_cargar", "verifica_existe", "usa_csv_module", "valida_datos"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 5,
+              "descripcion": "Lee CSV, maneja archivo inexistente, algunos errores de parsing",
+              "criterios_cumplimiento": ["funcion_cargar", "verifica_existe", "usa_csv_module"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 3,
+              "descripcion": "Lee CSV solo si existe, no maneja errores",
+              "criterios_cumplimiento": ["funcion_cargar"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "No implementa carga o falla con errores",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C04_S02",
+          "nombre": "Guardado a CSV",
+          "puntaje_maximo": 6,
+          "validaciones_automaticas": [
+            {
+              "tipo": "function_exists",
+              "function_name": "guardar_catalogo",
+              "descripcion": "Verificar función de guardado",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "regex",
+              "pattern": "csv\\.writer\\(",
+              "descripcion": "Verificar uso de csv.writer",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "regex",
+              "pattern": "encoding=[\"']utf-8[\"']",
+              "descripcion": "Verificar encoding UTF-8",
+              "puntaje_si_cumple": 2
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 6,
+              "descripcion": "Escribe CSV con encabezados, UTF-8, formato correcto",
+              "criterios_cumplimiento": ["funcion_guardar", "usa_csv_writer", "utf8", "encabezados"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 5,
+              "descripcion": "Escribe CSV correctamente, falta encoding o detalles",
+              "criterios_cumplimiento": ["funcion_guardar", "usa_csv_writer"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 3,
+              "descripcion": "Escribe pero con formato incorrecto",
+              "criterios_cumplimiento": ["funcion_guardar"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "No guarda o genera archivos corruptos",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C04_S03",
+          "nombre": "Integridad de Datos",
+          "puntaje_maximo": 3,
+          "validaciones_ejecutables": [
+            {
+              "tipo": "test_persistence",
+              "descripcion": "Ejecutar programa, agregar datos, cerrar, reabrir y verificar",
+              "requiere_ejecucion": true
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 3,
+              "descripcion": "Datos cargados y guardados son idénticos, sin pérdida",
+              "criterios_cumplimiento": ["test_passed"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 2,
+              "descripcion": "Datos consistentes, pequeñas diferencias de formato",
+              "criterios_cumplimiento": ["test_mostly_passed"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 1,
+              "descripcion": "Algunas inconsistencias o pérdidas",
+              "criterios_cumplimiento": ["test_partially_passed"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Datos corruptos o perdidos",
+              "criterios_cumplimiento": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "nombre": "Validación de Entrada",
+      "puntaje_maximo": 10,
+      "peso_porcentual": 10,
+      "subcategorias": [
+        {
+          "id": "C05_S01",
+          "nombre": "Validación Numérica",
+          "puntaje_maximo": 4,
+          "validaciones_automaticas": [
+            {
+              "tipo": "function_exists",
+              "function_name": "pedir_entero_positivo",
+              "descripcion": "Verificar función de validación numérica",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "regex",
+              "pattern": "\\.isdigit\\(\\)",
+              "descripcion": "Verificar validación con isdigit()",
+              "puntaje_si_cumple": 1
+            },
+            {
+              "tipo": "regex",
+              "pattern": ">=\\s*0",
+              "descripcion": "Verificar validación de rango no negativo",
+              "puntaje_si_cumple": 1
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 4,
+              "descripcion": "Valida tipo numérico y rango (≥0) con loops bloqueantes",
+              "criterios_cumplimiento": ["funcion_validacion", "usa_isdigit", "valida_rango", "usa_while"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 3,
+              "descripcion": "Valida tipo, no siempre verifica rango",
+              "criterios_cumplimiento": ["funcion_validacion", "usa_isdigit"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 2,
+              "descripcion": "Validación básica, acepta algunos inválidos",
+              "criterios_cumplimiento": ["alguna_validacion"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "No valida o usa excepciones",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C05_S02",
+          "nombre": "Validación de Texto",
+          "puntaje_maximo": 3,
+          "validaciones_automaticas": [
+            {
+              "tipo": "function_exists",
+              "function_name": "pedir_titulo",
+              "descripcion": "Verificar función de validación de título",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "regex",
+              "pattern": "\\.strip\\(\\)",
+              "descripcion": "Verificar uso de strip() para limpiar espacios",
+              "puntaje_si_cumple": 1
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 3,
+              "descripcion": "Valida títulos no vacíos, elimina espacios con strip()",
+              "criterios_cumplimiento": ["funcion_validacion", "usa_strip", "valida_no_vacio"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 2,
+              "descripcion": "Valida no vacíos, no siempre normaliza",
+              "criterios_cumplimiento": ["funcion_validacion", "valida_no_vacio"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 1,
+              "descripcion": "Validación básica o inconsistente",
+              "criterios_cumplimiento": ["alguna_validacion"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "No valida texto",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C05_S03",
+          "nombre": "Normalización de Búsqueda",
+          "puntaje_maximo": 3,
+          "validaciones_automaticas": [
+            {
+              "tipo": "function_exists",
+              "function_name": "normalizar",
+              "descripcion": "Verificar función de normalización",
+              "puntaje_si_cumple": 1
+            },
+            {
+              "tipo": "regex",
+              "pattern": "\\.lower\\(\\)",
+              "descripcion": "Verificar conversión a minúsculas",
+              "puntaje_si_cumple": 1
+            },
+            {
+              "tipo": "regex",
+              "pattern": "\\.split\\(\\)",
+              "descripcion": "Verificar normalización de espacios",
+              "puntaje_si_cumple": 1
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 3,
+              "descripcion": "Normaliza mayúsculas y espacios para todas las búsquedas",
+              "criterios_cumplimiento": ["funcion_normalizar", "usa_lower", "usa_split_join"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 2,
+              "descripcion": "Normaliza mayúsculas o espacios, no ambos",
+              "criterios_cumplimiento": ["funcion_normalizar", "usa_lower_o_split"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 1,
+              "descripcion": "Normalización parcial",
+              "criterios_cumplimiento": ["alguna_normalizacion"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Búsquedas sensibles a mayúsculas",
+              "criterios_cumplimiento": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "nombre": "Funcionalidades Requeridas",
+      "puntaje_maximo": 15,
+      "peso_porcentual": 15,
+      "descripcion": "Verificación de implementación de todas las funcionalidades del menú",
+      "funcionalidades": [
+        {
+          "id": "F01",
+          "nombre": "Ingresar títulos múltiples",
+          "puntaje": 2,
+          "function_name": "ingresar_titulos",
+          "menu_option": 1,
+          "tests_automaticos": [
+            {
+              "tipo": "function_exists",
+              "function_name": "ingresar_titulos",
+              "puntaje": 1
+            },
+            {
+              "tipo": "regex",
+              "pattern": "pedir_entero_positivo.*cuántos",
+              "puntaje": 0.5
+            },
+            {
+              "tipo": "regex",
+              "pattern": "\\.append\\(",
+              "puntaje": 0.5
+            }
+          ]
+        },
+        {
+          "id": "F02",
+          "nombre": "Ingresar ejemplares a título existente",
+          "puntaje": 2,
+          "function_name": "ingresar_ejemplares",
+          "menu_option": 2,
+          "tests_automaticos": [
+            {
+              "tipo": "function_exists",
+              "function_name": "ingresar_ejemplares",
+              "puntaje": 1
+            },
+            {
+              "tipo": "regex",
+              "pattern": "buscar_indice_por_titulo",
+              "puntaje": 0.5
+            },
+            {
+              "tipo": "regex",
+              "pattern": "Num_Ejemplares.*\\+",
+              "puntaje": 0.5
+            }
+          ]
+        },
+        {
+          "id": "F03",
+          "nombre": "Mostrar catálogo",
+          "puntaje": 1,
+          "function_name": "mostrar_catalogo",
+          "menu_option": 3,
+          "tests_automaticos": [
+            {
+              "tipo": "function_exists",
+              "function_name": "mostrar_catalogo",
+              "puntaje": 0.5
+            },
+            {
+              "tipo": "regex",
+              "pattern": "while.*len\\(catalogo\\)",
+              "puntaje": 0.5
+            }
+          ]
+        },
+        {
+          "id": "F04",
+          "nombre": "Consultar disponibilidad",
+          "puntaje": 2,
+          "function_name": "consultar_disponibilidad",
+          "menu_option": 4,
+          "tests_automaticos": [
+            {
+              "tipo": "function_exists",
+              "function_name": "consultar_disponibilidad",
+              "puntaje": 1
+            },
+            {
+              "tipo": "regex",
+              "pattern": "buscar_indice_por_titulo",
+              "puntaje": 0.5
+            },
+            {
+              "tipo": "regex",
+              "pattern": "Num_Ejemplares",
+              "puntaje": 0.5
+            }
+          ]
+        },
+        {
+          "id": "F05",
+          "nombre": "Listar agotados",
+          "puntaje": 1,
+          "function_name": "listar_agotados",
+          "menu_option": 5,
+          "tests_automaticos": [
+            {
+              "tipo": "function_exists",
+              "function_name": "listar_agotados",
+              "puntaje": 0.5
+            },
+            {
+              "tipo": "regex",
+              "pattern": "Num_Ejemplares.*==\\s*0",
+              "puntaje": 0.5
+            }
+          ]
+        },
+        {
+          "id": "F06",
+          "nombre": "Agregar título nuevo individual",
+          "puntaje": 2,
+          "function_name": "agregar_titulo",
+          "menu_option": 6,
+          "tests_automaticos": [
+            {
+              "tipo": "function_exists",
+              "function_name": "agregar_titulo",
+              "puntaje": 1
+            },
+            {
+              "tipo": "regex",
+              "pattern": "buscar_indice_por_titulo.*!=\\s*-1",
+              "puntaje": 0.5
+            },
+            {
+              "tipo": "regex",
+              "pattern": "\\.append\\(\\{",
+              "puntaje": 0.5
+            }
+          ]
+        },
+        {
+          "id": "F07",
+          "nombre": "Actualizar ejemplares - Préstamo",
+          "puntaje": 2,
+          "function_name": "actualizar_ejemplares",
+          "menu_option": 7,
+          "tests_automaticos": [
+            {
+              "tipo": "function_exists",
+              "function_name": "actualizar_ejemplares",
+              "puntaje": 1
+            },
+            {
+              "tipo": "regex",
+              "pattern": "Num_Ejemplares.*-\\s*1",
+              "puntaje": 0.5
+            },
+            {
+              "tipo": "regex",
+              "pattern": ">\\s*0",
+              "puntaje": 0.5
+            }
+          ]
+        },
+        {
+          "id": "F08",
+          "nombre": "Actualizar ejemplares - Devolución",
+          "puntaje": 2,
+          "function_name": "actualizar_ejemplares",
+          "menu_option": 7,
+          "tests_automaticos": [
+            {
+              "tipo": "function_exists",
+              "function_name": "actualizar_ejemplares",
+              "puntaje": 1
+            },
+            {
+              "tipo": "regex",
+              "pattern": "Num_Ejemplares.*\\+\\s*1",
+              "puntaje": 0.5
+            },
+            {
+              "tipo": "regex",
+              "pattern": "[pP].*[dD]",
+              "puntaje": 0.5
+            }
+          ]
+        },
+        {
+          "id": "F09",
+          "nombre": "Opción Salir",
+          "puntaje": 1,
+          "function_name": null,
+          "menu_option": 8,
+          "tests_automaticos": [
+            {
+              "tipo": "regex",
+              "pattern": "case\\s+8:",
+              "puntaje": 0.5
+            },
+            {
+              "tipo": "regex",
+              "pattern": "salir\\s*=\\s*True",
+              "puntaje": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "nombre": "Calidad de Código",
+      "puntaje_maximo": 10,
+      "peso_porcentual": 10,
+      "subcategorias": [
+        {
+          "id": "C07_S01",
+          "nombre": "Legibilidad",
+          "puntaje_maximo": 4,
+          "validaciones_automaticas": [
+            {
+              "tipo": "check_indentation",
+              "descripcion": "Verificar indentación consistente (4 espacios)",
+              "puntaje_si_cumple": 2
+            },
+            {
+              "tipo": "count_comments",
+              "min_esperado": 5,
+              "descripcion": "Verificar presencia de comentarios explicativos",
+              "puntaje_si_cumple": 2
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 4,
+              "descripcion": "Código bien indentado, espaciado consistente, comentarios claros",
+              "criterios_cumplimiento": ["indentacion_correcta", "espaciado_consistente", "comentarios_utiles"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 3,
+              "descripcion": "Buena indentación, algunos problemas de espaciado",
+              "criterios_cumplimiento": ["indentacion_correcta"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 2,
+              "descripcion": "Indentación inconsistente",
+              "criterios_cumplimiento": ["mayoria_indentado"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Código difícil de leer",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C07_S02",
+          "nombre": "Eficiencia",
+          "puntaje_maximo": 3,
+          "validaciones_ejecutables": [
+            {
+              "tipo": "performance_test",
+              "descripcion": "Ejecutar con 100 libros y medir tiempos de operación",
+              "requiere_ejecucion": true
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 3,
+              "descripcion": "Algoritmos apropiados, evita operaciones innecesarias",
+              "criterios_cumplimiento": ["tiempo_aceptable", "sin_operaciones_redundantes"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 2,
+              "descripcion": "Funciona bien, algunas ineficiencias menores",
+              "criterios_cumplimiento": ["tiempo_aceptable"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 1,
+              "descripcion": "Ineficiente pero funciona",
+              "criterios_cumplimiento": ["funciona"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Extremadamente ineficiente o no termina",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C07_S03",
+          "nombre": "Manejo de Casos Límite",
+          "puntaje_maximo": 3,
+          "casos_limite": [
+            {
+              "caso": "Catálogo vacío al inicio",
+              "test_tipo": "execution",
+              "puntaje": 0.5
+            },
+            {
+              "caso": "Préstamo con stock 0",
+              "test_tipo": "execution",
+              "puntaje": 0.5
+            },
+            {
+              "caso": "Búsqueda de título inexistente",
+              "test_tipo": "execution",
+              "puntaje": 0.5
+            },
+            {
+              "caso": "Título duplicado con diferente capitalización",
+              "test_tipo": "execution",
+              "puntaje": 0.5
+            },
+            {
+              "caso": "Entrada numérica inválida",
+              "test_tipo": "execution",
+              "puntaje": 0.5
+            },
+            {
+              "caso": "Título con espacios extras",
+              "test_tipo": "execution",
+              "puntaje": 0.5
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 3,
+              "descripcion": "Maneja todos los casos límite correctamente",
+              "criterios_cumplimiento": ["todos_casos_limite"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 2,
+              "descripcion": "Maneja mayoría de casos límite",
+              "criterios_cumplimiento": ["4_o_mas_casos"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 1,
+              "descripcion": "Maneja algunos casos, otros fallan",
+              "criterios_cumplimiento": ["2_o_mas_casos"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "No maneja casos límite",
+              "criterios_cumplimiento": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "nombre": "Experiencia de Usuario",
+      "puntaje_maximo": 5,
+      "peso_porcentual": 5,
+      "subcategorias": [
+        {
+          "id": "C08_S01",
+          "nombre": "Mensajes de Retroalimentación",
+          "puntaje_maximo": 3,
+          "validaciones_automaticas": [
+            {
+              "tipo": "regex_count",
+              "pattern": "print\\([\"'].*✅",
+              "descripcion": "Contar mensajes de éxito con emoji",
+              "min_esperado": 5,
+              "puntaje_si_cumple": 1
+            },
+            {
+              "tipo": "regex_count",
+              "pattern": "print\\([\"'].*❌",
+              "descripcion": "Contar mensajes de error con emoji",
+              "min_esperado": 3,
+              "puntaje_si_cumple": 1
+            },
+            {
+              "tipo": "regex_count",
+              "pattern": "print\\([\"'].*⚠️",
+              "descripcion": "Contar mensajes de advertencia con emoji",
+              "min_esperado": 3,
+              "puntaje_si_cumple": 1
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 3,
+              "descripcion": "Mensajes claros, informativos, con emojis/formato apropiado",
+              "criterios_cumplimiento": ["mensajes_claros", "usa_emojis", "informativo"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 2,
+              "descripcion": "Mensajes claros sin formato especial",
+              "criterios_cumplimiento": ["mensajes_claros"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 1,
+              "descripcion": "Mensajes básicos o confusos",
+              "criterios_cumplimiento": ["algunos_mensajes"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Mensajes ausentes o crípticos",
+              "criterios_cumplimiento": []
+            }
+          ]
+        },
+        {
+          "id": "C08_S02",
+          "nombre": "Flujo de Interacción",
+          "puntaje_maximo": 2,
+          "validaciones_ejecutables": [
+            {
+              "tipo": "usability_test",
+              "descripcion": "Evaluación manual del flujo de usuario",
+              "requiere_evaluacion_manual": true
+            }
+          ],
+          "niveles_desempeño": [
+            {
+              "nivel": "Excelente",
+              "puntaje": 2,
+              "descripcion": "Flujo lógico, prompts claros, menú bien organizado",
+              "criterios_cumplimiento": ["flujo_logico", "prompts_claros", "menu_organizado"]
+            },
+            {
+              "nivel": "Bueno",
+              "puntaje": 1.5,
+              "descripcion": "Flujo bueno, algunos prompts confusos",
+              "criterios_cumplimiento": ["flujo_logico"]
+            },
+            {
+              "nivel": "Suficiente",
+              "puntaje": 1,
+              "descripcion": "Flujo funcional pero confuso",
+              "criterios_cumplimiento": ["funciona"]
+            },
+            {
+              "nivel": "Insuficiente",
+              "puntaje": 0,
+              "descripcion": "Flujo ilógico o frustrante",
+              "criterios_cumplimiento": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tests_ejecucion": {
+    "descripcion": "Tests que requieren ejecutar el programa para validar",
+    "environment": {
+      "python_version": "3.10+",
+      "working_directory": "./",
+      "csv_file": "catalogo_biblioteca.csv"
+    },
+    "test_cases": [
+      {
+        "id": "T01",
+        "nombre": "Test de Inicialización",
+        "pasos": [
+          "Ejecutar: python examen2.py",
+          "Verificar que carga sin errores",
+          "Seleccionar Opción 3",
+          "Verificar mensaje apropiado (catálogo vacío o con datos)"
+        ],
+        "resultado_esperado": "Programa inicia correctamente",
+        "puntaje_si_pasa": "implícito en otros criterios"
+      },
+      {
+        "id": "T02",
+        "nombre": "Test de Agregar Títulos",
+        "entrada_simulada": [
+          "1",
+          "2",
+          "Harry Potter",
+          "3",
+          "1984",
+          "5",
+          "3",
+          "8"
+        ],
+        "resultado_esperado": "Dos libros agregados correctamente",
+        "validacion": "CSV debe contener ambos libros",
+        "puntaje_si_pasa": 2
+      },
+      {
+        "id": "T03",
+        "nombre": "Test de Validación de Duplicados",
+        "entrada_simulada": [
+          "6",
+          "HARRY POTTER",
+          "8"
+        ],
+        "resultado_esperado": "Sistema rechaza duplicado",
+        "validacion": "Mensaje de error de duplicado",
+        "puntaje_si_pasa": 2
+      },
+      {
+        "id": "T04",
+        "nombre": "Test de Búsqueda Normalizada",
+        "entrada_simulada": [
+          "4",
+          "  harry   potter  ",
+          "8"
+        ],
+        "resultado_esperado": "Encuentra el libro a pesar de espacios extras",
+        "validacion": "Muestra información del libro",
+        "puntaje_si_pasa": 2
+      },
+      {
+        "id": "T05",
+        "nombre": "Test de Préstamo con Stock",
+        "entrada_simulada": [
+          "7",
+          "Harry Potter",
+          "P",
+          "3",
+          "8"
+        ],
+        "resultado_esperado": "Stock decrementa correctamente",
+        "validacion": "Nuevo stock es anterior - 1",
+        "puntaje_si_pasa": 2
+      },
+      {
+        "id": "T06",
+        "nombre": "Test de Préstamo sin Stock",
+        "prerequisito": "Reducir stock a 0 primero",
+        "entrada_simulada": [
+          "7",
+          "Harry Potter",
+          "P",
+          "8"
+        ],
+        "resultado_esperado": "Sistema rechaza préstamo",
+        "validacion": "Mensaje de error sin stock",
+        "puntaje_si_pasa": 2
+      },
+      {
+        "id": "T07",
+        "nombre": "Test de Devolución",
+        "entrada_simulada": [
+          "7",
+          "Harry Potter",
+          "D",
+          "3",
+          "8"
+        ],
+        "resultado_esperado": "Stock incrementa correctamente",
+        "validacion": "Nuevo stock es anterior + 1",
+        "puntaje_si_pasa": 2
+      },
+      {
+        "id": "T08",
+        "nombre": "Test de Libros Agotados",
+        "prerequisito": "Tener al menos un libro con stock 0",
+        "entrada_simulada": [
+          "5",
+          "8"
+        ],
+        "resultado_esperado": "Lista solo libros con stock 0",
+        "validacion": "Aparecen solo libros agotados",
+        "puntaje_si_pasa": 1
+      },
+      {
+        "id": "T09",
+        "nombre": "Test de Persistencia",
+        "pasos": [
+          "Agregar datos",
+          "Salir (Opción 8)",
+          "Verificar que CSV existe",
+          "Ejecutar programa nuevamente",
+          "Verificar que datos persisten"
+        ],
+        "resultado_esperado": "Datos se mantienen entre ejecuciones",
+        "validacion": "Mismos datos antes y después de reiniciar",
+        "puntaje_si_pasa": 3
+      },
+      {
+        "id": "T10",
+        "nombre": "Test de Validaciones de Entrada",
+        "entrada_simulada": [
+          "1",
+          "abc",
+          "1",
+          "",
+          "Test",
+          "xyz",
+          "2",
+          "8"
+        ],
+        "resultado_esperado": "Sistema re-solicita entradas inválidas",
+        "validacion": "Mensajes de error apropiados",
+        "puntaje_si_pasa": 2
+      }
+    ]
+  },
+  "workflow_n8n_sugerido": {
+    "descripcion": "Flujo de trabajo sugerido para n8n",
+    "nodos": [
+      {
+        "numero": 1,
+        "tipo": "Trigger",
+        "nombre": "Webhook o File Watcher",
+        "descripcion": "Recibe archivo Python del estudiante"
+      },
+      {
+        "numero": 2,
+        "tipo": "Code",
+        "nombre": "Leer Archivo Python",
+        "descripcion": "Lee el contenido del archivo .py"
+      },
+      {
+        "numero": 3,
+        "tipo": "Code",
+        "nombre": "Validar Restricciones",
+        "descripcion": "Ejecuta regex para detectar prohibiciones (lambda, try, class, etc.)"
+      },
+      {
+        "numero": 4,
+        "tipo": "Code",
+        "nombre": "Análisis Estático",
+        "descripcion": "Analiza estructura: funciones, uso de match, while, etc."
+      },
+      {
+        "numero": 5,
+        "tipo": "Execute Command",
+        "nombre": "Ejecutar Tests",
+        "descripcion": "Ejecuta el programa con inputs automatizados"
+      },
+      {
+        "numero": 6,
+        "tipo": "Code",
+        "nombre": "Calcular Puntajes",
+        "descripcion": "Suma puntajes de todos los criterios evaluados"
+      },
+      {
+        "numero": 7,
+        "tipo": "Code",
+        "nombre": "Generar Reporte",
+        "descripcion": "Crea reporte detallado con retroalimentación"
+      },
+      {
+        "numero": 8,
+        "tipo": "Email/Slack/etc",
+        "nombre": "Enviar Resultados",
+        "descripcion": "Notifica al estudiante/profesor con resultados"
+      }
+    ]
+  },
+  "instrucciones_uso": {
+    "paso_1": "Importar este JSON en tu workflow de n8n",
+    "paso_2": "Configurar nodo de lectura de archivo Python",
+    "paso_3": "Usar 'restricciones_obligatorias' para validaciones con regex",
+    "paso_4": "Iterar sobre 'criterios_evaluacion' y ejecutar validaciones_automaticas",
+    "paso_5": "Para tests ejecutables, usar nodo Execute Command con 'tests_ejecucion'",
+    "paso_6": "Sumar puntajes de subcategorias para obtener total por criterio",
+    "paso_7": "Aplicar penalizaciones de restricciones violadas",
+    "paso_8": "Generar reporte usando 'niveles_desempeño' como guía de retroalimentación",
+    "nota_importante": "Algunos criterios requieren ejecución del programa, otros solo análisis estático del código"
+  }
+}
